@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-page">
+  <h1 class="form-title">{{ legend }}</h1>
+  <form method="POST" enctype="multipart/form-data" class="post-form">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+      {{ form.title.label }}
+      {{ form.title(class='form-control', placeholder='Your captivating title here...') }}
+      {% for err in form.title.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group half">
+        {{ form.category.label }}
+        {{ form.category(class='form-control') }}
+      </div>
+      <div class="form-group half">
+        {{ form.tags.label }}
+        {{ form.tags(class='form-control', placeholder='python, flask, web') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.cover_image.label }}
+      <label class="file-upload-label">
+        <i class="fas fa-image"></i> Choose Cover Image
+        {{ form.cover_image(class='hidden-file-input', id='coverInput') }}
+      </label>
+      <div id="img-preview"></div>
+    </div>
+
+    <div class="form-group">
+      {{ form.content.label }}
+      {{ form.content(class='form-control content-area', placeholder='Tell your story...', rows=16) }}
+      {% for err in form.content.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-actions">
+      {{ form.submit(class='btn-primary large') }}
+      <a href="{{ url_for('blog.index') }}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

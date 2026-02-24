@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="tag-page-header">
+  <h1><span class="accent">#{{ tag.name }}</span></h1>
+  <p class="muted">{{ posts.total }} post{{ 's' if posts.total != 1 }}</p>
+</div>
+
+<div class="posts-grid">
+  {% for post in posts.items %}
+    <article class="card">
+      {% if post.cover_image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.cover_image) }}" class="card-img" alt="">
+      {% else %}
+        <div class="card-img placeholder-img"><i class="fas fa-pen-nib"></i></div>
+      {% endif %}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="badge">{{ post.category }}</span>
+          <span class="muted">{{ post.created_at.strftime('%b %d, %Y') }}</span>
+        </div>
+        <h2><a href="{{ url_for('blog.view_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+        <p class="excerpt">{{ post.content[:100] }}...</p>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if posts.has_prev %}
+    <a href="{{ url_for('blog.posts_by_tag', tag_name=tag.name, page=posts.prev_num) }}" class="page-btn">← Prev</a>
+  {% endif %}
+  <span class="page-info">Page {{ posts.page }} of {{ posts.pages }}</span>
+  {% if posts.has_next %}
+    <a href="{{ url_for('blog.posts_by_tag', tag_name=tag.name, page=posts.next_num) }}" class="page-btn">Next →</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-page">
+  <h1 class="form-title">Edit Profile</h1>
+  <form method="POST" enctype="multipart/form-data" class="post-form">
+    {{ form.hidden_tag() }}
+
+    <div class="avatar-edit-section">
+      <img src="{{ url_for('static', filename='uploads/' + current_user.avatar) }}" id="avatar-preview" class="profile-avatar" alt="">
+      <label class="file-upload-label small">
+        <i class="fas fa-camera"></i> Change Photo
+        {{ form.avatar(class='hidden-file-input', id='avatarInput') }}
+      </label>
+    </div>
+
+    <div class="form-group">
+      {{ form.username.label }}
+      {{ form.username(class='form-control') }}
+      {% for err in form.username.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.email.label }}
+      {{ form.email(class='form-control') }}
+      {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.bio.label }}
+      {{ form.bio(class='form-control', rows=4, placeholder='Tell the world about yourself...') }}
+      {% for err in form.bio.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-actions">
+      {{ form.submit(class='btn-primary large') }}
+      <a href="{{ url_for('user.profile', username=current_user.username) }}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

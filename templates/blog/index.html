@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Where Ideas Find <span class="accent">Words</span></h1>
+  <p>Read, write, and connect through stories that matter.</p>
+  <form class="search-bar" action="{{ url_for('blog.index') }}" method="GET">
+    <i class="fas fa-search"></i>
+    <input type="text" name="search" value="{{ search }}" placeholder="Search articles...">
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+<!-- CATEGORY PILLS -->
+<div class="categories">
+  <a href="{{ url_for('blog.index') }}" class="pill {% if not category %}active{% endif %}">All</a>
+  {% for cat in ['Technology','Science','Travel','Lifestyle','Education','Health','Food','Finance','Other'] %}
+    <a href="{{ url_for('blog.index', category=cat) }}" class="pill {% if category==cat %}active{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<div class="layout-two-col">
+  <!-- POSTS GRID -->
+  <section class="posts-section">
+    {% if posts.items %}
+      <div class="posts-grid">
+        {% for post in posts.items %}
+          <article class="card">
+            {% if post.cover_image %}
+              <img src="{{ url_for('static', filename='uploads/' + post.cover_image) }}" class="card-img" alt="cover">
+            {% else %}
+              <div class="card-img placeholder-img">
+                <i class="fas fa-pen-nib"></i>
+              </div>
+            {% endif %}
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="badge">{{ post.category }}</span>
+                <span class="muted">{{ post.created_at.strftime('%b %d, %Y') }}</span>
+              </div>
+              <h2><a href="{{ url_for('blog.view_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+              <p class="excerpt">{{ post.content[:120] }}...</p>
+              <div class="card-footer-row">
+                <a href="{{ url_for('user.profile', username=post.author.username) }}" class="author-chip">
+                  <img src="{{ url_for('static', filename='uploads/' + post.author.avatar) }}" alt="">
+                  {{ post.author.username }}
+                </a>
+                <div class="stats">
+                  <span><i class="fas fa-heart"></i> {{ post.like_count() }}</span>
+                  <span><i class="fas fa-eye"></i> {{ post.views }}</span>
+                  <span><i class="fas fa-comment"></i> {{ post.comments|length }}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination">
+        {% if posts.has_prev %}
+          <a href="{{ url_for('blog.index', page=posts.prev_num, category=category, search=search) }}" class="page-btn">← Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ posts.page }} of {{ posts.pages }}</span>
+        {% if posts.has_next %}
+          <a href="{{ url_for('blog.index', page=posts.next_num, category=category, search=search) }}" class="page-btn">Next →</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-book-open"></i>
+        <p>No posts found. <a href="{{ url_for('blog.new_post') }}">Be the first to write!</a></p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <h3><i class="fas fa-fire"></i> Trending</h3>
+      {% for post in trending %}
+        <a href="{{ url_for('blog.view_post', post_id=post.id) }}" class="trending-item">
+          <span class="trend-num">{{ loop.index }}</span>
+          <span class="trend-title">{{ post.title[:50] }}{% if post.title|length > 50 %}...{% endif %}</span>
+        </a>
+      {% else %}
+        <p class="muted">No posts yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="sidebar-card">
+      <h3><i class="fas fa-tags"></i> Tags</h3>
+      <div class="tag-cloud">
+        {% for tag in all_tags %}
+          <a href="{{ url_for('blog.posts_by_tag', tag_name=tag.name) }}" class="tag">#{{ tag.name }}</a>
+        {% else %}
+          <p class="muted">No tags yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if not current_user.is_authenticated %}
+    <div class="sidebar-card cta-card">
+      <h3>Start Writing Today</h3>
+      <p>Share your ideas with the world.</p>
+      <a href="{{ url_for('auth.register') }}" class="btn-primary full-width">Join Inkwell →</a>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
